@@ -5,6 +5,8 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- PonyDroidOS: granted only when platform-signed in the ROM; lets C9 inject input without Shizuku -->
+    <!-- PonyDroidOS: the cursor overlay must draw over other apps; platform-signed builds get this granted -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.INJECT_EVENTS"
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="rikka.shizuku.permission.API" />
