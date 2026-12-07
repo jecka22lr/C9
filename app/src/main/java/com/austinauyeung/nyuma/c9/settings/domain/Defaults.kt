@@ -1,5 +1,7 @@
 package com.austinauyeung.nyuma.c9.settings.domain
 
+import com.austinauyeung.nyuma.c9.cursor.domain.CursorShape
+
 import android.os.Build
 import android.view.KeyEvent
 import com.austinauyeung.nyuma.c9.core.constants.ApplicationConstants
@@ -55,6 +57,15 @@ object Defaults {
         const val HIDE_ON_LOCK_SCREEN = false
         const val ROTATE_BUTTONS_WITH_ORIENTATION = false
         const val ROUNDED_CURSOR_CORNERS = true
+        // PonyDroidOS cursor extras
+        val CURSOR_SHAPE = CursorShape.ARROW
+        const val HIGHLIGHT_RING = false
+        const val HIGHLIGHT_HEX = "FFD400"
+        const val HIGHLIGHT_SIZE = 5
+        const val HIGHLIGHT_OPACITY = 40
+        const val HIGHLIGHT_ONLY_MOVING = false
+        const val CURSOR_IDLE_HIDE = 0
+        const val CLICK_FLASH = true
         const val USE_PHYSICAL_SIZE = true
         const val STANDARD_CURSOR_HEX = CursorConstants.STANDARD_CURSOR_HEX
         const val STANDARD_CURSOR_MATCH_BORDER = false

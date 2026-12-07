@@ -12,6 +12,7 @@ import com.austinauyeung.nyuma.c9.core.logs.LogManager
 import com.austinauyeung.nyuma.c9.core.logs.Logger
 import com.austinauyeung.nyuma.c9.core.shizuku.ShizukuConnection
 import com.austinauyeung.nyuma.c9.core.shizuku.ShizukuStatus
+import com.austinauyeung.nyuma.c9.core.system.SystemInput
 import com.austinauyeung.nyuma.c9.gesture.shizuku.ShizukuGestureStrategy
 import com.austinauyeung.nyuma.c9.settings.domain.OverlaySettings
 import com.austinauyeung.nyuma.c9.settings.repository.SettingsRepository
@@ -84,6 +85,11 @@ class C9 : Application() {
     }
 
     private fun initializeShizuku() {
+        if (SystemInput.available()) {
+            Logger.i("Platform build: direct input injection, Shizuku not needed")
+            ShizukuConnection.markSystemReady()
+            return
+        }
         Logger.i("Initializing Shizuku on Android 11")
         ShizukuConnection.initialize()
         shizukuObserverJob =

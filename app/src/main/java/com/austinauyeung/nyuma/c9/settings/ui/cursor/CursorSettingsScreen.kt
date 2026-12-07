@@ -41,6 +41,7 @@ import com.austinauyeung.nyuma.c9.core.constants.GestureConstants
 import com.austinauyeung.nyuma.c9.core.domain.ScreenEdgeBehavior
 import com.austinauyeung.nyuma.c9.core.logs.Logger
 import com.austinauyeung.nyuma.c9.cursor.domain.ControlScheme
+import com.austinauyeung.nyuma.c9.cursor.domain.CursorShape
 import com.austinauyeung.nyuma.c9.settings.domain.AppListType
 import com.austinauyeung.nyuma.c9.settings.domain.OverlaySettings
 import com.austinauyeung.nyuma.c9.settings.ui.ClearKeyPreferenceItem
@@ -81,6 +82,7 @@ fun CursorSettingsScreen(
     var showCursorKeyCaptureOverlay by remember { mutableStateOf(false) }
     var reservedKeys by remember { mutableStateOf(emptyMap<Int, String>()) }
     var showColorPickerDialog by remember { mutableStateOf(false) }
+    var showHighlightColorDialog by remember { mutableStateOf(false) }
     val inToggleControlScheme = (uiState.controlScheme == ControlScheme.DPAD_TOGGLE || uiState.controlScheme == ControlScheme.NUMPAD_TOGGLE)
 
     when (uiState.controlScheme) {
@@ -455,6 +457,49 @@ fun CursorSettingsScreen(
                     },
                 )
 
+                // PonyDroidOS cursor extras
+                DropdownPreferenceItem(
+                    title = "Cursor Shape",
+                    subtitle = "Used when no custom cursor icon is set",
+                    selectedOption = uiState.cursorShape,
+                    options =
+                        listOf(
+                            CursorShape.ARROW to "Arrow",
+                            CursorShape.CROSSHAIR to "Crosshair",
+                            CursorShape.DOT to "Dot",
+                            CursorShape.RING to "Ring"
+                        ),
+                    onOptionSelected = { value ->
+                        settingsState.updatePreference(value) { settings, v ->
+                            settings.copy(cursorShape = v)
+                        }
+                    },
+                )
+
+                SwitchPreferenceItem(
+                    title = "Click Flash",
+                    subtitle = "Show a quick ring where each click lands",
+                    checked = uiState.clickFlash,
+                    onCheckedChange = { value ->
+                        settingsState.updatePreference(value) { settings, v ->
+                            settings.copy(clickFlash = v)
+                        }
+                    },
+                )
+
+                SliderPreferenceItem(
+                    title = "Hide When Idle",
+                    value = uiState.cursorIdleHide.toFloat(),
+                    valueRange = 0f..30f,
+                    valueText = if (uiState.cursorIdleHide == 0) "Never" else "${uiState.cursorIdleHide} s",
+                    onValueChange = { value ->
+                        settingsState.updatePreference(value) { settings, v ->
+                            settings.copy(cursorIdleHide = v.toInt())
+                        }
+                    },
+                    steps = 29,
+                )
+
                 if (showColorPickerDialog) {
                     ColorPickerDialog(
                         initialColorHex = uiState.standardCursorHex,
@@ -465,6 +510,79 @@ fun CursorSettingsScreen(
                         },
                         onDismiss = { showColorPickerDialog = false },
                         title = "Cursor Color"
+                    )
+                }
+            }
+
+            PreferenceCategory(title = "Highlight Ring") {
+                SwitchPreferenceItem(
+                    title = "Show Highlight Ring",
+                    subtitle = "A soft circle around the cursor, like old screen-recording tutorials",
+                    checked = uiState.highlightRing,
+                    onCheckedChange = { value ->
+                        settingsState.updatePreference(value) { settings, v ->
+                            settings.copy(highlightRing = v)
+                        }
+                    },
+                )
+
+                SimplePreferenceItem(
+                    title = "Ring Color",
+                    subtitle = "Current RGB hex value: #${uiState.highlightHex}",
+                    onClick = { showHighlightColorDialog = true },
+                    enabled = uiState.highlightRing
+                )
+
+                SliderPreferenceItem(
+                    title = "Ring Size",
+                    value = uiState.highlightSize.toFloat(),
+                    valueRange = 1f..10f,
+                    valueText = uiState.highlightSize.toString(),
+                    onValueChange = { value ->
+                        settingsState.updatePreference(value) { settings, v ->
+                            settings.copy(highlightSize = v.toInt())
+                        }
+                    },
+                    steps = 8,
+                    enabled = uiState.highlightRing
+                )
+
+                SliderPreferenceItem(
+                    title = "Ring Opacity",
+                    value = uiState.highlightOpacity.toFloat(),
+                    valueRange = 10f..90f,
+                    valueText = "${uiState.highlightOpacity}%",
+                    onValueChange = { value ->
+                        settingsState.updatePreference(value) { settings, v ->
+                            settings.copy(highlightOpacity = v.toInt())
+                        }
+                    },
+                    steps = 7,
+                    enabled = uiState.highlightRing
+                )
+
+                SwitchPreferenceItem(
+                    title = "Only While Moving",
+                    subtitle = "Fade the ring out when the cursor stops",
+                    checked = uiState.highlightOnlyMoving,
+                    onCheckedChange = { value ->
+                        settingsState.updatePreference(value) { settings, v ->
+                            settings.copy(highlightOnlyMoving = v)
+                        }
+                    },
+                    enabled = uiState.highlightRing
+                )
+
+                if (showHighlightColorDialog) {
+                    ColorPickerDialog(
+                        initialColorHex = uiState.highlightHex,
+                        onColorSelected = { newColorHex ->
+                            settingsState.updatePreference(newColorHex) { settings, v ->
+                                settings.copy(highlightHex = v)
+                            }
+                        },
+                        onDismiss = { showHighlightColorDialog = false },
+                        title = "Ring Color"
                     )
                 }
             }

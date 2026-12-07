@@ -88,6 +88,8 @@ class GestureManager(
     private var shouldShowGestures = false
 
     private fun shouldUseShizuku(): Boolean {
+        // PonyDroidOS: platform build injects directly, always use the low-level path
+        if (com.austinauyeung.nyuma.c9.core.system.SystemInput.available()) return true
         val settings = settingsFlow.value
         if (!settings.enableShizukuIntegration) {
             return false

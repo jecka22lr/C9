@@ -768,6 +768,7 @@ class CursorActionHandler(
         lastDragPosition = null
 
         val cursorState = cursorStateManager.cursorState.value ?: return false
+        cursorStateManager.markClick()
         gestureManager.endTap(cursorState.position.x, cursorState.position.y)
         return true
     }
