@@ -543,15 +543,40 @@ class CursorActionHandler(
         }
     }
 
+    /**
+     * PonyDroidOS: the two switches of a diagonal don't close at the same instant either, so a fresh
+     * press waits a few ms for its partner before the first step; a tap released inside that window
+     * still gets its single step.
+     */
+    private var pressWindowEnd = 0L
+    private val earlyReleased = mutableSetOf<CursorDirection>()
+
     private suspend fun startMovingCursor(direction: CursorDirection) {
-        if (activeDirections.isEmpty()) diagonalPauseUntil = 0L   // a fresh press moves straight away
+        val now = System.currentTimeMillis()
+        if (activeDirections.isEmpty() && movementJob == null) {
+            diagonalPauseUntil = 0L
+            pressWindowEnd = now + DIAGONAL_PRESS_WINDOW_MS
+            earlyReleased.clear()
+        }
         activeDirections.add(direction)
-        lastMovementTime = System.currentTimeMillis()
+        earlyReleased.remove(direction)
+        lastMovementTime = now
 
         if (movementJob == null) {
-            moveCursor(direction)
-
             movementJob = backgroundScope.launch {
+                val wait = pressWindowEnd - System.currentTimeMillis()
+                if (wait > 0) delay(wait)
+                moveCursor(direction)   // first step, with both halves of a diagonal if they came
+                if (earlyReleased.isNotEmpty()) {
+                    activeDirections.removeAll(earlyReleased)
+                    earlyReleased.clear()
+                    if (activeDirections.isEmpty()) {
+                        cancelSlowScrollJob()
+                        movementJob = null
+                        refreshClickable()
+                        return@launch
+                    }
+                }
                 while (activeDirections.isNotEmpty()) {
                     moveCursor(direction)
                     delay(CursorConstants.POLLING_DURATION_MS.toLong())
@@ -560,7 +585,17 @@ class CursorActionHandler(
         }
     }
 
+    private fun refreshClickable() {
+        val service = AppAccessibilityService.getInstance()
+        val clickable = service?.isNodeClickable(cursorStateManager.cursorState.value?.position) == true && service.showClickableInCurrentApp()
+        cursorStateManager.updateClickable(clickable)
+    }
+
     private fun stopMovingCursor(direction: CursorDirection) {
+        if (System.currentTimeMillis() < pressWindowEnd && direction in activeDirections) {
+            earlyReleased.add(direction)   // the first step hasn't happened yet: let it, then stop
+            return
+        }
         if (activeDirections.size >= 2 && direction in activeDirections) {
             diagonalPauseUntil = System.currentTimeMillis() + DIAGONAL_RELEASE_GRACE_MS
         }
@@ -787,3 +822,6 @@ class CursorActionHandler(
 
 /** PonyDroidOS: how long to hold still after one half of a diagonal is released. */
 private const val DIAGONAL_RELEASE_GRACE_MS = 120L
+
+/** PonyDroidOS: how long a fresh d-pad press waits for the other half of a diagonal. */
+private const val DIAGONAL_PRESS_WINDOW_MS = 45L
