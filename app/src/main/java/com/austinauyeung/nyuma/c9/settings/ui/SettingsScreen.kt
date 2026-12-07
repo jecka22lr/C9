@@ -118,15 +118,25 @@ fun SettingsScreen(
                 NoteItem("Pre-Release Version", Icons.Default.Info, "Information")
             }
 
-            PermissionStatusBanner(
-                title = "Accessibility Service",
-                status = uiState.isAccessibilityServiceEnabled,
-                onClickAction = {
-                    context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                },
-            )
+            // PonyDroidOS: built into the ROM, so just a quiet status line once it's running
+            if (com.austinauyeung.nyuma.c9.core.system.SystemInput.available() && uiState.isAccessibilityServiceEnabled) {
+                Text(
+                    text = "Built into PonyDroidOS \u00b7 cursor service running",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            } else {
+                PermissionStatusBanner(
+                    title = "Accessibility Service",
+                    status = uiState.isAccessibilityServiceEnabled,
+                    onClickAction = {
+                        context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    },
+                )
+            }
 
-            if (uiState.enableShizukuIntegration) {
+            if (uiState.enableShizukuIntegration && !com.austinauyeung.nyuma.c9.core.system.SystemInput.available()) {
                 val shizukuStatus = ShizukuConnection.statusFlow.collectAsState().value
                 PermissionStatusBanner(
                     title = "Shizuku Service",
@@ -200,7 +210,8 @@ fun SettingsScreen(
                 }
 
                 // The enable switch currently only checks standard cursor settings
-                SwitchPreferenceItem(
+                // PonyDroidOS: portrait-only flip phone, rotation never happens
+                if (!com.austinauyeung.nyuma.c9.core.system.SystemInput.available()) SwitchPreferenceItem(
                     title = "Rotate Buttons With Orientation",
                     subtitle = "Rotate certain D-pad and numpad buttons with phone screen",
                     checked = uiState.rotateButtonsWithOrientation && (uiState.controlScheme != ControlScheme.TV),

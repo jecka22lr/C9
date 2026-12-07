@@ -64,7 +64,7 @@ fun CommonGestureSettingsScreen(
                         GestureStyle.INERTIA -> "Momentum-based"
                     },
                     selectedOption = uiState.gestureStyle,
-                    options = if (!uiState.enableShizukuIntegration) listOf(
+                    options = if (!uiState.enableShizukuIntegration && !com.austinauyeung.nyuma.c9.core.system.SystemInput.available()) listOf(
                         GestureStyle.FIXED to "Fixed 1",
                         GestureStyle.FIXED_2 to "Fixed 2",
                         GestureStyle.INERTIA to "Inertia",

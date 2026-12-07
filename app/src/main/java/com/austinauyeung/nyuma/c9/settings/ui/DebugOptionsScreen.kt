@@ -77,7 +77,8 @@ fun DebugOptionsScreen(
 //                )
 //            }
 
-            PreferenceCategory(title = "Shizuku") {
+            // PonyDroidOS: system input injection, Shizuku options are meaningless here
+            if (!com.austinauyeung.nyuma.c9.core.system.SystemInput.available()) PreferenceCategory(title = "Shizuku") {
                 SwitchPreferenceItem(
                     title = "Enable Shizuku Integration",
                     subtitle = "Required for certain Android devices",
@@ -143,7 +144,7 @@ fun DebugOptionsScreen(
                         }
                     },
                 )
-                SwitchPreferenceItem(
+                if (!com.austinauyeung.nyuma.c9.core.system.SystemInput.available()) SwitchPreferenceItem(
                     title = "Improve Non-Shizuku Gestures",
                     subtitle = "Currently recommended only for Android versions 8-10 as needed",
                     checked = uiState.forceSmootherGestures,
@@ -154,7 +155,7 @@ fun DebugOptionsScreen(
                     },
                 )
 
-                if (uiState.forceSmootherGestures && Build.VERSION.SDK_INT !in Build.VERSION_CODES.O..Build.VERSION_CODES.Q) {
+                if (!com.austinauyeung.nyuma.c9.core.system.SystemInput.available() && uiState.forceSmootherGestures && Build.VERSION.SDK_INT !in Build.VERSION_CODES.O..Build.VERSION_CODES.Q) {
                     NoteItem(
                         title = "Not recommended for this device",
                         icon = Icons.Default.Warning,
@@ -178,7 +179,8 @@ fun DebugOptionsScreen(
             }
 
             PreferenceCategory(title = "Experimental") {
-                SwitchPreferenceItem(
+                // PonyDroidOS: the KYF42 has no touch panel
+                if (!com.austinauyeung.nyuma.c9.core.system.SystemInput.available()) SwitchPreferenceItem(
                     title = "Disable Touchscreen",
                     subtitle = "Disables the touchscreen except during button presses",
                     checked = uiState.disableTouchscreen,
