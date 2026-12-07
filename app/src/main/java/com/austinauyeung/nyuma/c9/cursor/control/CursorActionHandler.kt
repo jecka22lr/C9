@@ -66,6 +66,12 @@ class CursorActionHandler(
 
     private val activeDirections = mutableSetOf<CursorDirection>()
     private var lastMovementTime = 0L
+    /**
+     * PonyDroidOS: a diagonal on the KYF42 d-pad is two switches, and they never let go at the
+     * same instant. When one half of a diagonal is released, hold still briefly so the other
+     * half doesn't drag the cursor sideways on its own.
+     */
+    private var diagonalPauseUntil = 0L
     private var lastScrollTime: Long? = null
 
     private var isLongPressing = false
@@ -538,6 +544,7 @@ class CursorActionHandler(
     }
 
     private suspend fun startMovingCursor(direction: CursorDirection) {
+        if (activeDirections.isEmpty()) diagonalPauseUntil = 0L   // a fresh press moves straight away
         activeDirections.add(direction)
         lastMovementTime = System.currentTimeMillis()
 
@@ -554,6 +561,9 @@ class CursorActionHandler(
     }
 
     private fun stopMovingCursor(direction: CursorDirection) {
+        if (activeDirections.size >= 2 && direction in activeDirections) {
+            diagonalPauseUntil = System.currentTimeMillis() + DIAGONAL_RELEASE_GRACE_MS
+        }
         activeDirections.remove(direction)
 
         if (activeDirections.isEmpty()) {
@@ -568,6 +578,7 @@ class CursorActionHandler(
 
     private suspend fun moveCursor(direction: CursorDirection) {
         if (activeDirections.isEmpty()) return
+        if (System.currentTimeMillis() < diagonalPauseUntil) return
 
         val settings = settingsFlow.value
         val currentTime = System.currentTimeMillis()
@@ -773,3 +784,6 @@ class CursorActionHandler(
         return true
     }
 }
+
+/** PonyDroidOS: how long to hold still after one half of a diagonal is released. */
+private const val DIAGONAL_RELEASE_GRACE_MS = 120L
