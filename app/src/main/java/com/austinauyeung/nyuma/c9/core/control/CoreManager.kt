@@ -225,6 +225,11 @@ class CoreManager(
                 cursorStateManager.toggleScrollMode()
                 return true
             }
+            // PonyDroidOS: from nothing (hold Recents), bring the cursor up straight in scroll mode
+            if (activateCursorMode(true)) {
+                cursorStateManager.toggleScrollMode()
+                return true
+            }
             return false
         } catch (e: Exception) {
             Logger.e("Error toggling cursor scroll", e)

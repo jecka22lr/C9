@@ -35,13 +35,16 @@ object Defaults {
         const val CURSOR_SIZE = CursorConstants.DEFAULT_SIZE
         const val CURSOR_ACCELERATION_START = GestureConstants.DEFAULT_ACCELERATION_START
         const val CURSOR_ACCELERATION_DURATION = GestureConstants.DEFAULT_ACCELERATION_DURATION
-        const val GRID_ACTIVATION_KEY = KeyEvent.KEYCODE_POUND
-        const val CURSOR_ACTIVATION_KEY = KeyEvent.KEYCODE_STAR
+        // PonyDroidOS: no activation keys by default. Holding Back / Home / Recents does cursor / grid /
+        // scroll from the framework (Tweaks \u2192 Keys), which leaves * and # free for typing and shortcuts.
+        const val GRID_ACTIVATION_KEY = ApplicationConstants.OVERLAY_DISABLED
+        const val CURSOR_ACTIVATION_KEY = ApplicationConstants.OVERLAY_DISABLED
         const val SCROLL_UP_KEY = KeyEvent.KEYCODE_2
         const val SCROLL_DOWN_KEY = KeyEvent.KEYCODE_8
         const val SCROLL_LEFT_KEY = KeyEvent.KEYCODE_4
         const val SCROLL_RIGHT_KEY = KeyEvent.KEYCODE_6
-        val CURSOR_EDGE_BEHAVIOR = ScreenEdgeBehavior.NONE
+        // PonyDroidOS: like Kyocera's stock pointer, pushing against a screen edge scrolls that way
+        val CURSOR_EDGE_BEHAVIOR = ScreenEdgeBehavior.AUTO_SCROLL
         val CONTROL_SCHEME = ControlScheme.STANDARD
         val GESTURE_STYLE = GestureStyle.FIXED
         const val TOGGLE_HOLD = CursorConstants.TOGGLE_HOLD
