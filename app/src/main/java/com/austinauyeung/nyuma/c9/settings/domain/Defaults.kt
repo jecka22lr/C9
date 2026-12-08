@@ -36,7 +36,7 @@ object Defaults {
         const val CURSOR_ACCELERATION_START = GestureConstants.DEFAULT_ACCELERATION_START
         const val CURSOR_ACCELERATION_DURATION = GestureConstants.DEFAULT_ACCELERATION_DURATION
         // PonyDroidOS: no activation keys by default. Holding Back / Home / Recents does cursor / grid /
-        // scroll from the framework (Tweaks \u2192 Keys), which leaves * and # free for typing and shortcuts.
+        // scroll from the framework (Tweaks, Keys page), which leaves * and # free for typing and shortcuts.
         const val GRID_ACTIVATION_KEY = ApplicationConstants.OVERLAY_DISABLED
         const val CURSOR_ACTIVATION_KEY = ApplicationConstants.OVERLAY_DISABLED
         const val SCROLL_UP_KEY = KeyEvent.KEYCODE_2
