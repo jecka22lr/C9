@@ -658,9 +658,14 @@ class CursorActionHandler(
                     backgroundScope = backgroundScope,
                     gestureManager = gestureManager,
                     initialDelay = settings.scrollDuration,
-                    condition = { currentScreenEdge != ScreenEdge.NONE },
+                    // PonyDroidOS: the key can come up while this step is still running on another thread,
+                    // after the release already cancelled "the" job. Check the keys too, or it never stops.
+                    condition = {
+                        val e = currentScreenEdge
+                        e != null && e != ScreenEdge.NONE && activeDirections.isNotEmpty()
+                    },
                     action = {
-                        performSlowScroll(currentScreenEdge!!)
+                        currentScreenEdge?.let { if (it != ScreenEdge.NONE) performSlowScroll(it) }
                     }
                 )
             }
