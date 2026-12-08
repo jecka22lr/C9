@@ -81,7 +81,7 @@ object Defaults {
         val CURSOR_IMAGE_ALIGNMENT = IconAlignment.TOP_LEFT
         val CLICKABLE_IMAGE_ALIGNMENT = IconAlignment.TOP_LEFT
         val SCROLL_TOGGLE_IMAGE_ALIGNMENT = IconAlignment.TOP_LEFT
-        const val USE_ADVANCED_SCROLLING = false
+        const val USE_ADVANCED_SCROLLING = true   // PonyDroidOS: holding a direction speeds up
         const val COLLECT_LOGS = false
         val AUTO_HIDE_APPS = emptySet<String>()
         val CLICKABLE_APPS = emptySet<String>()
@@ -102,8 +102,8 @@ object Defaults {
         const val CONTINUOUS_SCROLL_ACCELERATION_START = GestureConstants.DEFAULT_ACCELERATION_START
         const val CONTINUOUS_SCROLL_ACCELERATION_DURATION = GestureConstants.DEFAULT_ACCELERATION_DURATION
 
-        const val EDGE_SCROLL_DURATION = GestureConstants.MAX_SCROLL_DURATION
-        const val EDGE_SCROLL_MULTIPLIER = GestureConstants.MIN_SCROLL_MULTIPLIER
+        const val EDGE_SCROLL_DURATION = GestureConstants.DEFAULT_EDGE_SCROLL_DURATION
+        const val EDGE_SCROLL_MULTIPLIER = GestureConstants.DEFAULT_EDGE_SCROLL_MULTIPLIER
         const val EDGE_SCROLL_ACCELERATION_START = GestureConstants.DEFAULT_ACCELERATION_START
         const val EDGE_SCROLL_ACCELERATION_DURATION = GestureConstants.DEFAULT_ACCELERATION_DURATION
 
