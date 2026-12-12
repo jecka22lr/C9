@@ -46,9 +46,21 @@ class GestureManager(
     private var gestureTimeoutJob: Job? = null
     private var currentTapVisual: String = ""
 
+    private var readyWatchdog: Job? = null
+
     fun setGestureReady(ready: Boolean) {
         Logger.d("Setting gesture ready: $ready")
         _isReady.value = ready
+        // PonyDroidOS: under load the system can drop a gesture without ever calling back, which
+        // left "not ready" set forever: overlays showed but nothing scrolled or tapped again.
+        readyWatchdog?.cancel()
+        if (!ready) readyWatchdog = serviceScope.launch {
+            delay(2000)
+            if (!_isReady.value) {
+                Logger.w("Gesture never finished, unlocking")
+                _isReady.value = true
+            }
+        }
     }
 
     fun getGestureReady(): Boolean {

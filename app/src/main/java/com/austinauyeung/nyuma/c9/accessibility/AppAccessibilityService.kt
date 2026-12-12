@@ -95,7 +95,7 @@ class AppAccessibilityService : AccessibilityService(), LifecycleOwner,
             when (intent.action) {
                 ACTION_ACTIVATE_GRID -> {
                     backgroundScope.launch {
-                        coreManager.activateGridMode(true)
+                        coreManager.ponyHold("grid")   // PonyDroidOS
                     }
                 }
                 ACTION_RESET_GRID -> {
@@ -105,12 +105,19 @@ class AppAccessibilityService : AccessibilityService(), LifecycleOwner,
                 }
                 ACTION_ACTIVATE_CURSOR -> {
                     backgroundScope.launch {
-                        coreManager.activateCursorMode(true)
+                        coreManager.ponyHold("cursor")   // PonyDroidOS
                     }
                 }
                 ACTION_TOGGLE_CURSOR -> {
                     backgroundScope.launch {
-                        coreManager.toggleCursorScroll()
+                        coreManager.ponyHold("scroll")   // PonyDroidOS
+                    }
+                }
+                Intent.ACTION_SCREEN_OFF -> {
+                    // PonyDroidOS: lid shut = clean slate (what closing the lid fixed by accident before)
+                    backgroundScope.launch {
+                        coreManager.forceHideAllOverlays(false)
+                        coreManager.resetGestures()
                     }
                 }
             }
@@ -249,6 +256,7 @@ class AppAccessibilityService : AccessibilityService(), LifecycleOwner,
                 addAction(ACTION_RESET_GRID)
                 addAction(ACTION_ACTIVATE_CURSOR)
                 addAction(ACTION_TOGGLE_CURSOR)
+                addAction(Intent.ACTION_SCREEN_OFF)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
